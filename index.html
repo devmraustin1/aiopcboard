@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AIO Motherboard Master Diagnostic & Repair Suite</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .active-tab { border-bottom: 3px solid #3b82f6; color: #3b82f6; font-weight: bold; }
+        .step-card { transition: all 0.2s ease-in-out; }
+        .step-card:hover { transform: translateY(-2px); }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen">
+
+    <!-- Header -->
+    <header class="bg-slate-800 border-b border-slate-700 p-4 sticky top-0 z-50 shadow-md">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-2">
+            <div class="flex items-center gap-3">
+                <i class="fa-solid fa-microchip text-blue-500 text-2xl"></i>
+                <div>
+                    <h1 class="text-xl font-bold text-white">AIO-TGLHI-VERF Master Diagnostic Suite</h1>
+                    <p class="text-xs text-slate-400">Chip-Level Hardware Repair Guide & Interactive Tester</p>
+                </div>
+            </div>
+            <div class="bg-slate-700 px-3 py-1 rounded-full text-xs text-emerald-400 border border-emerald-500/30">
+                <i class="fa-solid fa-circle-check mr-1"></i> Board Ready: 19V B+ / Standby / VRM
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Navigation Menus (Error Selectors) -->
+    <nav class="bg-slate-800/80 border-b border-slate-700 px-4 overflow-x-auto">
+        <div class="max-w-7xl mx-auto flex space-x-2 md:space-x-4 min-w-max text-sm" id="errorNav">
+            <button onclick="switchTab('adapter-drop')" class="nav-btn active-tab py-3 px-4 flex items-center gap-2 transition-all">
+                <i class="fa-solid fa-bolt-lightning text-amber-500"></i> 1. Adapter Drop (19V Short)
+            </button>
+            <button onclick="switchTab('no-power')" class="nav-btn py-3 px-4 flex items-center gap-2 text-slate-400 hover:text-white transition-all">
+                <i class="fa-solid fa-power-off text-red-500"></i> 2. No Power
+            </button>
+            <button onclick="switchTab('ram-failure')" class="nav-btn py-3 px-4 flex items-center gap-2 text-slate-400 hover:text-white transition-all">
+                <i class="fa-solid fa-memory text-purple-400"></i> 3. RAM Failure
+            </button>
+            <button onclick="switchTab('no-display')" class="nav-btn py-3 px-4 flex items-center gap-2 text-slate-400 hover:text-white transition-all">
+                <i class="fa-solid fa-desktop text-blue-400"></i> 4. No Display
+            </button>
+            <button onclick="switchTab('fan-full')" class="nav-btn py-3 px-4 flex items-center gap-2 text-slate-400 hover:text-white transition-all">
+                <i class="fa-solid fa-fan text-cyan-400"></i> 5. Fan Full Speed
+            </button>
+            <button onclick="switchTab('auto-power')" class="nav-btn py-3 px-4 flex items-center gap-2 text-slate-400 hover:text-white transition-all">
+                <i class="fa-solid fa-plug-circle-bolt text-emerald-400"></i> 6. Auto Power-On
+            </button>
+        </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="max-w-7xl mx-auto p-4 md:p-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+        <!-- Left Column: Diagnostic Workflow Steps -->
+        <div class="lg:col-span-2 space-y-4">
+
+            <!-- Dynamic Tab Header -->
+            <div class="bg-slate-800 p-4 rounded-xl border border-slate-700 flex justify-between items-center">
+                <div>
+                    <h2 id="tabTitle" class="text-lg font-bold text-blue-400 flex items-center gap-2">
+                        <!-- Dynamic Title -->
+                    </h2>
+                    <p id="tabDesc" class="text-xs text-slate-400 mt-1">
+                        <!-- Dynamic Description -->
+                    </p>
+                </div>
+                <span id="tabBadge" class="px-2.5 py-1 text-xs font-semibold rounded bg-red-500/20 text-red-400 border border-red-500/30">
+                    High Priority Issue
+                </span>
+            </div>
+
+            <!-- Workflow Steps Container -->
+            <div id="stepsContainer" class="space-y-3">
+                <!-- Step cards injected dynamically via JavaScript -->
+            </div>
+
+            <!-- Component Replacement & Rules Box -->
+            <div class="bg-slate-800/90 p-4 rounded-xl border border-slate-700 space-y-3">
+                <h3 class="text-sm font-bold text-amber-400 flex items-center gap-2">
+                    <i class="fa-solid fa-triangle-exclamation"></i> Chip-Level Component Rules (အစားထိုး/ဖြုတ်ပစ် လမ်းညွှန်)
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                    <div class="bg-slate-900/60 p-3 rounded-lg border border-slate-700">
+                        <span class="font-bold text-amber-300">အဝါ/အညိုရောင် SMD Capacitors (PC/C):</span>
+                        <p class="text-slate-300 mt-1">
+                            19V B+ လိုင်းတွင် Parallel ဆက်ထားသဖြင့် Short ကျနေပါက <span class="text-emerald-400 font-bold">ခွာထုတ်လိုက်ရုံဖြင့် အလုပ်လုပ်သည်</span> (အသစ်ပြန်ထည့်ရန် မလိုပါ)။
+                        </p>
+                    </div>
+                    <div class="bg-slate-900/60 p-3 rounded-lg border border-slate-700">
+                        <span class="font-bold text-red-400">Input MOSFETs (PQ1 / PQ2):</span>
+                        <p class="text-slate-300 mt-1">
+                            Drain-Source ပေါက်နေပါက ခွာရုံဖြင့် မရပါ။ <span class="text-amber-400 font-bold">N-Channel MOSFET အသစ် အစားထိုးပေးရပါမည်</span>။
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Right Column: Interactive Circuit & Multimeter Simulator -->
+        <div class="space-y-4">
+            
+            <!-- Virtual Multimeter Panel -->
+            <div class="bg-slate-800 p-4 rounded-xl border border-slate-700">
+                <div class="flex justify-between items-center mb-3">
+                    <h3 class="text-sm font-bold text-slate-200 flex items-center gap-2">
+                        <i class="fa-solid fa-gauge-high text-blue-400"></i> Multimeter Simulator
+                    </h3>
+                    <div class="flex gap-1 text-[10px]">
+                        <button onclick="setMeterMode('DC')" id="btnDC" class="px-2 py-0.5 rounded bg-blue-600 text-white font-bold">DC V</button>
+                        <button onclick="setMeterMode('DIODE')" id="btnDiode" class="px-2 py-0.5 rounded bg-slate-700 text-slate-300">Diode</button>
+                        <button onclick="setMeterMode('OHM')" id="btnOhm" class="px-2 py-0.5 rounded bg-slate-700 text-slate-300">Ohm</button>
+                    </div>
+                </div>
+
+                <!-- Digital LCD Screen -->
+                <div class="bg-black/80 p-4 rounded-lg font-mono text-center border border-slate-700 shadow-inner">
+                    <div class="text-[10px] text-slate-500 uppercase tracking-widest" id="meterModeLabel">DC VOLTAGE MODE</div>
+                    <div class="text-3xl font-bold text-emerald-400 my-1 tracking-wider" id="meterReading">19.00 V</div>
+                    <div class="text-[11px] text-slate-400" id="meterStatus">Status: Normal Voltage Rail</div>
+                </div>
+
+                <!-- Test Probe Indicator -->
+                <div class="mt-3 text-xs bg-slate-900/80 p-2.5 rounded border border-slate-700/80 flex items-center gap-2">
+                    <div class="w-3 h-3 rounded-full bg-red-500 shrink-0"></div>
+                    <span id="probeTarget" class="text-slate-300 font-medium">B+ Line (19V Filter Capacitor)</span>
+                </div>
+            </div>
+
+            <!-- Quick Board Schematic Map -->
+            <div class="bg-slate-800 p-4 rounded-xl border border-slate-700">
+                <h3 class="text-sm font-bold text-slate-200 mb-3 flex items-center gap-2">
+                    <i class="fa-solid fa-diagram-project text-purple-400"></i> Board Hotspot Test Points
+                </h3>
+                <div class="grid grid-cols-2 gap-2 text-xs">
+                    <button onclick="testPoint('bplus')" class="p-2.5 bg-slate-700/60 hover:bg-slate-700 rounded border border-slate-600 text-left transition-all">
+                        <div class="font-bold text-amber-400">B+ 19V Rail</div>
+                        <div class="text-[10px] text-slate-400">SMD Caps / Input FET</div>
+                    </button>
+                    <button onclick="testPoint('standby')" class="p-2.5 bg-slate-700/60 hover:bg-slate-700 rounded border border-slate-600 text-left transition-all">
+                        <div class="font-bold text-emerald-400">3.3V / 5V Coils</div>
+                        <div class="text-[10px] text-slate-400">Primary PWM Buck</div>
+                    </button>
+                    <button onclick="testPoint('ram')" class="p-2.5 bg-slate-700/60 hover:bg-slate-700 rounded border border-slate-600 text-left transition-all">
+                        <div class="font-bold text-purple-400">DDR4 1.2V Rail</div>
+                        <div class="text-[10px] text-slate-400">RAM Slot Power</div>
+                    </button>
+                    <button onclick="testPoint('vcore')" class="p-2.5 bg-slate-700/60 hover:bg-slate-700 rounded border border-slate-600 text-left transition-all">
+                        <div class="font-bold text-blue-400">CPU VCORE</div>
+                        <div class="text-[10px] text-slate-400">R15 / 1R0 VRM Coils</div>
+                    </button>
+                </div>
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- JavaScript Data & Logic -->
+    <script>
+        // Diagnostic Workflows Data Matrix
+        const workflows = {
+            'adapter-drop': {
+                title: "1. Adapter Drop (Adapter မီးပြုတ်ကျ / ငြိမ်းသွားခြင်း)",
+                desc: "19V Main B+ Line တွင် Direct Short-to-Ground ဖြစ်နေခြင်း",
+                badge: "Direct Short (OCP Tripped)",
+                badgeColor: "bg-red-500/20 text-red-400 border-red-500/30",
+                steps: [
+                    { num: "Step 1", title: "Resistance Test (ပါဝါဖြုတ်၍ တိုင်းပါ)", detail: "Multimeter ကို Diode/Continuity ထား၍ B+ SMD Capacitor (အဝါ/အညိုရောင်တုံး) နှင့် GND တိုင်းပါ။ 0 Ω (Beep သံ) မြည်ပါက Direct Short ဖြစ်သည်။", probe: "B+ Line (19V Filter Capacitor)", reading: "0.00 V / 0 Ω", mode: "DIODE" },
+                    { num: "Step 2", title: "PL Coils ခွာ၍ Circuit ခွဲထုတ်ပါ", detail: "3V/5V နှင့် VRM Coils (PL) များကို တစ်ဖက်ဆွဲမြှောက်၍ Short သည် B+ အဝင်ဘက်လား၊ CPU/System အထွက်ဘက်လား ခွဲထုတ်ပါ။", probe: "PL Inductor Coil Input", reading: "0.00 Ω (Short)", mode: "OHM" },
+                    { num: "Step 3", title: "DC Voltage Injection Test", detail: "Short ကျနေသော B+ Line သို့ DC Bench Power Supply မှ 1.2V (3A) ပေးသွင်းပါ။ ဘုတ်ပေါ်တွင် ပူလာသော Component ကို ရှာပါ။", probe: "Injecting 1.2V to B+ Line", reading: "1.20 V / 3.00 A", mode: "DC" },
+                    { num: "Step 4", title: "အပူလောင်သော Component ကို ဖြုတ်ပစ်ပါ", detail: "အဝါရောင် SMD Ceramic Capacitor ပူပါက ခွာထုတ်လိုက်ပါ (အသစ်ပြန်အစားထိုးရန် မလိုပါ)။ MOSFET ပူပါက N-Channel MOSFET အသစ် အစားထိုးပါ။", probe: "Post-Removal B+ Resistance", reading: "500+ Ω (Short Fixed)", mode: "OHM" }
+                ]
+            },
+            'no-power': {
+                title: "2. No Power (ပါဝါ လုံးဝမဝင် / မီးမလင်းခြင်း)",
+                desc: "3.3V/5V Standby မီးမထွက်ခြင်း သို့မဟုတ် Super I/O / BIOS Signal မရှိခြင်း",
+                badge: "Power Rail Issue",
+                badgeColor: "bg-amber-500/20 text-amber-400 border-amber-500/30",
+                steps: [
+                    { num: "Step 1", title: "19V B+ Rail စစ်ဆေးပါ", detail: "DC Jack နှင့် Input MOSFET (PQ1/PQ2) များမှတစ်ဆင့် B+ Line တွင် 19V အပြည့် ရှိမရှိ တိုင်းပါ။", probe: "PQ2 MOSFET Drain Pin", reading: "19.00 V DC", mode: "DC" },
+                    { num: "Step 2", title: "3.3V / 5V Standby Coils တိုင်းပါ", detail: "Primary PWM Buck Regulator ၏ 3.3V နှင့် 5V Inductor Coils များတွင် မီးထွက်မထွက် စစ်ဆေးပါ။", probe: "3.3V Standby Coil", reading: "3.30 V DC", mode: "DC" },
+                    { num: "Step 3", title: "BIOS Pin 8 (VCC) တိုင်းပါ", detail: "SPI Flash BIOS Chip ၏ Pin 8 တွင် 3.3V Standby Supply ရှိမရှိ စစ်ဆေးပါ။", probe: "BIOS Chip Pin 8", reading: "3.30 V DC", mode: "DC" },
+                    { num: "Step 4", title: "Power Switch (PWR_SW) Signal တိုင်းပါ", detail: "Power Button Pin တွင် 3.3V ရှိရမည်။ ပါဝါနှိပ်လိုက်ချိန် 0V သို့ ခဏကျသွားပြီး ပြန်တက်ရမည်။", probe: "PWR_SW Header Pin", reading: "3.3V -> 0V Trigger", mode: "DC" }
+                ]
+            },
+            'ram-failure': {
+                title: "3. RAM Failure / RAM မသိခြင်း",
+                desc: "1.2V RAM Power မီးမထွက်ခြင်း သို့မဟုတ် SMBus Data/Clock ပြတ်တောက်ခြင်း",
+                badge: "Memory Subsystem",
+                badgeColor: "bg-purple-500/20 text-purple-400 border-purple-500/30",
+                steps: [
+                    { num: "Step 1", title: "1.2V RAM Power Coil တိုင်းပါ", detail: "DDR4 Slot ဘေးရှိ Power Inductor Coil တွင် 1.2V ပုံမှန် ထွက်မထွက် စစ်ဆေးပါ။", probe: "DDR4 VDD Power Coil", reading: "1.20 V DC", mode: "DC" },
+                    { num: "Step 2", title: "DDR4 Pin 258 (VTT Termination) တိုင်းပါ", detail: "VTT Voltage သည် VDD ၏ တစ်ဝက် (0.6V) ရှိရမည်။ မရှိပါက RAM Termination Regulator လဲပါး", probe: "DDR4 Slot Pin 258", reading: "0.60 V DC", mode: "DC" },
+                    { num: "Step 3", title: "Pin 284 (VDDSPD 3.3V) တိုင်းပါ", detail: "RAM SPD Chip သို့ သွားသော 3.3V Supply မရှိပါက RAM ၏ Info ကို ဖတ်နိုင်မည် မဟုတ်ပါ။", probe: "DDR4 Slot Pin 284", reading: "3.30 V DC", mode: "DC" }
+                ]
+            },
+            'no-display': {
+                title: "4. No Display / ရုပ်မတက်ခြင်း",
+                desc: "CPU VCORE Voltage မထွက်ခြင်း သို့မဟုတ် BIOS Firmware Corrupt ဖြစ်ခြင်း",
+                badge: "Display / Core Issue",
+                badgeColor: "bg-blue-500/20 text-blue-400 border-blue-500/30",
+                steps: [
+                    { num: "Step 1", title: "CPU VCORE Coils (R15 / 1R0) တိုင်းပါ", detail: "CPU VRM Coils များတွင် 0.8V - 1.2V ရှိမရှိ စစ်ပါ (မရှိပါက CPU Warm ဖြစ်မည် မဟုတ်ပါ)။", probe: "CPU VCORE Coil (PL)", reading: "0.95 V DC", mode: "DC" },
+                    { num: "Step 2", title: "PLT_RST# (Platform Reset) တိုင်းပါ", detail: "Mini PCIe / M.2 Slot ၏ Reset Pin တွင် 3.3V High ဖြစ်မဖြစ် စစ်ဆေးပါ။", probe: "PLT_RST# Test Point", reading: "3.30 V DC", mode: "DC" },
+                    { num: "Step 3", title: "Clean ME BIOS Flash ပြုလုပ်ပါ", detail: "VCORE မီးထွက်သော်လည်း Display မတက်ပါက BIOS Chip ကို ဖြုတ်၍ Clean ME Dump ရေးပါ။", probe: "BIOS SPI Bus", reading: "Firmware Flash Needed", mode: "DC" }
+                ]
+            },
+            'fan-full': {
+                title: "5. Fan Full Speed (Fan တောက်လျှောက် အပြင်းအထန်လည်နေခြင်း)",
+                desc: "Thermal Sensor (NTC) Circuit ပျက်စီးခြင်း သို့မဟုတ် PWM Gate Short ဖြစ်ခြင်း",
+                badge: "Thermal Control",
+                badgeColor: "bg-cyan-500/20 text-cyan-400 border-cyan-500/30",
+                steps: [
+                    { num: "Step 1", title: "CPU_FAN Header Pins တိုင်းပါ", detail: "Pin 1 (GND), Pin 2 (12V/5V), Pin 3 (TACH - 1.5V~3.3V Pulse), Pin 4 (PWM - 1.8V~3.3V Control)။", probe: "CPU_FAN Pin 4 (PWM)", reading: "3.30 V DC (Full Duty)", mode: "DC" },
+                    { num: "Step 2", title: "Fan Driver MOSFET (SOT-23) စစ်ပါ", detail: "Header အနီးရှိ SOT-23 Fan Switch MOSFET ၏ Gate-to-Drain Short ကျမကျ တိုင်းပါ။", probe: "SOT-23 Fan MOSFET Drain", reading: "0.00 Ω (Shorted Gate)", mode: "OHM" },
+                    { num: "Step 3", title: "NTC Thermal Resistor တိုင်းပါ", detail: "CPU/Heatsink အနီးရှိ 10kΩ Thermal Thermistor တန်ဖိုး ပြောင်းလဲမှု ရှိမရှိ တိုင်းပါ။", probe: "NTC Thermal Sensor", reading: "10.00 kΩ", mode: "OHM" }
+                ]
+            },
+            'auto-power': {
+                title: "6. Auto Power-On (ကြိုးထိုးသည်နှင့် ပါဝါတန်းလာခြင်း)",
+                desc: "CMOS 3V Battery ဗို့အား ကုန်နေခြင်း သို့မဟုတ် Deep S5 MOSFET Short ဖြစ်ခြင်း",
+                badge: "S5 Power State",
+                badgeColor: "bg-emerald-500/20 text-emerald-400 border-emerald-500/30",
+                steps: [
+                    { num: "Step 1", title: "RTC / CMOS Coin Battery တိုင်းပါ", detail: "CMOS Battery ၏ Voltage ကို တိုင်းပါ။ 2.8V အောက် ရောက်နေပါက အသစ်လဲလှယ်ပါ။", probe: "CR2032 CMOS Battery", reading: "1.20 V (Low/Dead)", mode: "DC" },
+                    { num: "Step 2", title: "Deep S5 / ErP MOSFET (SOT-23/SOP-8) စစ်ပါ", detail: "CMOS Socket နှင့် EC အနီးရှိ Deep S5 Switch MOSFET ၏ Drain-Source Short စစ်ဆေးပါ။", probe: "Deep S5 MOSFET Drain-Source", reading: "0.00 Ω (Shorted)", mode: "OHM" }
+                ]
+            }
+        };
+
+        // Switch Tabs Function
+        function switchTab(tabKey) {
+            // Highlight Navigation Button
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('active-tab', 'text-white');
+                btn.classList.add('text-slate-400');
+            });
+            event.currentTarget.classList.add('active-tab', 'text-white');
+
+            const data = workflows[tabKey];
+            document.getElementById('tabTitle').innerText = data.title;
+            document.getElementById('tabDesc').innerText = data.desc;
+            
+            const badge = document.getElementById('tabBadge');
+            badge.innerText = data.badge;
+            badge.className = `px-2.5 py-1 text-xs font-semibold rounded border ${data.badgeColor}`;
+
+            // Render Steps
+            const container = document.getElementById('stepsContainer');
+            container.innerHTML = '';
+
+            data.steps.forEach(step => {
+                const card = document.createElement('div');
+                card.className = 'step-card bg-slate-800 p-4 rounded-xl border border-slate-700/80 space-y-2 cursor-pointer hover:border-blue-500/50';
+                card.onclick = () => updateMeter(step.probe, step.reading, step.mode);
+                
+                card.innerHTML = `
+                    <div class="flex justify-between items-center">
+                        <span class="text-xs font-bold text-blue-400 uppercase tracking-wider">${step.num}</span>
+                        <span class="text-[10px] bg-slate-700 text-slate-300 px-2 py-0.5 rounded">Click to Simulate Test</span>
+                    </div>
+                    <h4 class="text-sm font-bold text-slate-100">${step.title}</h4>
+                    <p class="text-xs text-slate-300 leading-relaxed">${step.detail}</p>
+                `;
+                container.appendChild(card);
+            });
+
+            // Set initial meter to step 1 of tab
+            updateMeter(data.steps[0].probe, data.steps[0].reading, data.steps[0].mode);
+        }
+
+        // Update Multimeter Simulation
+        function updateMeter(probe, reading, mode) {
+            document.getElementById('probeTarget').innerText = probe;
+            document.getElementById('meterReading').innerText = reading;
+            setMeterMode(mode);
+        }
+
+        function setMeterMode(mode) {
+            const label = document.getElementById('meterModeLabel');
+            const btnDC = document.getElementById('btnDC');
+            const btnDiode = document.getElementById('btnDiode');
+            const btnOhm = document.getElementById('btnOhm');
+
+            btnDC.className = "px-2 py-0.5 rounded bg-slate-700 text-slate-300";
+            btnDiode.className = "px-2 py-0.5 rounded bg-slate-700 text-slate-300";
+            btnOhm.className = "px-2 py-0.5 rounded bg-slate-700 text-slate-300";
+
+            if (mode === 'DC') {
+                label.innerText = "DC VOLTAGE MODE";
+                btnDC.className = "px-2 py-0.5 rounded bg-blue-600 text-white font-bold";
+            } else if (mode === 'DIODE') {
+                label.innerText = "DIODE / CONTINUITY MODE";
+                btnDiode.className = "px-2 py-0.5 rounded bg-blue-600 text-white font-bold";
+            } else {
+                label.innerText = "RESISTANCE (OHM) MODE";
+                btnOhm.className = "px-2 py-0.5 rounded bg-blue-600 text-white font-bold";
+            }
+        }
+
+        function testPoint(point) {
+            if(point === 'bplus') updateMeter("B+ Line (19V Filter Capacitor)", "19.00 V DC", "DC");
+            if(point === 'standby') updateMeter("3.3V / 5V Standby Coils", "3.30 V / 5.00 V", "DC");
+            if(point === 'ram') updateMeter("DDR4 RAM Power Rail", "1.20 V DC", "DC");
+            if(point === 'vcore') updateMeter("CPU VCORE Coils (PL)", "0.95 V DC", "DC");
+        }
+
+        // Initialize First Tab
+        window.onload = function() {
+            switchTab('adapter-drop');
+        };
+    </script>
+</body>
+</html>
